@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mobilier D'Or.z | Rénovation & Devis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Manrope:wght@200;300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root { 
+            --bg: #050505; 
+            --text: #E0E0E0; 
+            --gold: #C5A059; 
+            --border: #1a1a1a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: default; -webkit-tap-highlight-color: transparent; }
+        
+        /* Desktop : Hauteur fixe */
+        html { scroll-behavior: smooth; }
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            font-family: 'Manrope', sans-serif; 
+            overflow-x: hidden;
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        section {
+            height: 100vh; 
+            width: 100%;
+            scroll-snap-align: start;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #111;
+        }
+
+        /* --- NAVIGATION --- */
+        .floating-nav { position: fixed; top: 0; left: 0; width: 100%; height: 100px; padding: 0 5vw; display: flex; justify-content: space-between; align-items: center; z-index: 1000; mix-blend-mode: difference; background: transparent; transition: 0.3s;}
+        .logo { font-family: 'Cinzel', serif; font-size: 1.5rem; font-weight: 600; color: white; letter-spacing: 2px; z-index: 1001; }
+        .logo span { color: var(--gold); }
+        .burger-btn { width: 40px; height: 20px; position: relative; cursor: pointer; z-index: 1001; display: flex; flex-direction: column; justify-content: space-between; }
+        .burger-line { width: 100%; height: 2px; background: white; transition: 0.4s; }
+        .burger-btn.active .burger-line:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+        .burger-btn.active .burger-line:nth-child(2) { opacity: 0; }
+        .burger-btn.active .burger-line:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+        
+        .menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(5, 5, 5, 0.98); backdrop-filter: blur(20px); z-index: 999; display: grid; grid-template-columns: 1fr 1fr; padding: 100px 10vw; clip-path: circle(0% at 100% 0); transition: clip-path 0.8s cubic-bezier(0.77, 0, 0.175, 1); }
+        .menu-overlay.open { clip-path: circle(150% at 100% 0); }
+        .menu-col h3 { font-family: 'Cinzel', serif; color: var(--gold); margin-bottom: 30px; font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; }
+        .main-links a { display: block; font-family: 'Cinzel', serif; font-size: 3rem; color: white; margin-bottom: 20px; transition: 0.3s; line-height: 1.1; }
+        .main-links a:hover { color: var(--gold); transform: translateX(10px); }
+        .account-links a { display: block; font-size: 1.1rem; color: #888; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; }
+        .account-links i { width: 20px; text-align: center; color: var(--gold); }
+
+        /* --- HERO --- */
+        .hero-renov {
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.7)), url('https://picsum.photos/seed/luxury_reno_kitchen/1920/1080') no-repeat center center/cover;
+            flex-direction: column;
+            text-align: center;
+        }
+        .hero-renov h1 {
+            font-family: 'Cinzel', serif; font-size: clamp(3rem, 6vw, 5rem); 
+            color: white; margin-bottom: 20px; letter-spacing: 3px;
+        }
+        .hero-renov p {
+            font-size: 1.2rem; color: #ddd; letter-spacing: 2px; text-transform: uppercase; max-width: 600px;
+        }
+
+        /* --- SECTION SPLIT --- */
+        .split-section {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+        .split-content {
+            flex: 1;
+            padding: 10vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+        .split-image {
+            flex: 1;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(100%) contrast(1.1);
+            transition: 0.5s;
+        }
+        .split-section:hover .split-image { filter: grayscale(0%) contrast(1); }
+
+        .split-content h2 {
+            font-family: 'Cinzel', serif; font-size: 2.5rem; color: var(--gold); margin-bottom: 30px;
+        }
+        .split-content p {
+            font-size: 1.1rem; line-height: 1.8; color: #aaa; margin-bottom: 40px; border-left: 2px solid var(--border); padding-left: 20px;
+        }
+        .btn-luxe {
+            align-self: flex-start;
+            padding: 15px 40px;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Cinzel';
+            transition: 0.3s;
+            background: transparent;
+            cursor: pointer;
+        }
+        .btn-luxe:hover { background: var(--gold); color: black; }
+
+        .split-section.reverse { flex-direction: row-reverse; }
+        .split-section.reverse .split-content p { border-left: none; border-right: 2px solid var(--border); padding-left: 0; padding-right: 20px; text-align: right; }
+
+        /* --- SECTION DEVIS --- */
+        .quote-section {
+            background: #080808;
+            flex-direction: row;
+        }
+        .quote-container {
+            width: 90%; max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        .quote-text h2 { font-family: 'Cinzel', serif; font-size: 3rem; color: white; margin-bottom: 20px; }
+        .quote-text ul { list-style: none; margin-top: 30px; }
+        .quote-text li { margin-bottom: 15px; color: #aaa; display: flex; align-items: center; gap: 10px; }
+        .quote-text li i { color: var(--gold); }
+
+        .quote-form {
+            background: #0f0f0f;
+            padding: 40px;
+            border: 1px solid var(--border);
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; color: var(--gold); font-size: 0.8rem; margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase; }
+        .form-input { 
+            width: 100%; background: #000; border: 1px solid #333; padding: 15px; 
+            color: white; font-family: 'Manrope'; outline: none; transition: 0.3s; 
+            appearance: none; /* iOS fix */
+        }
+        .form-input:focus { border-color: var(--gold); }
+
+        /* --- FOOTER --- */
+        footer { 
+            height: auto; min-height: 200px;
+            background: #020202; 
+            border-top: 1px solid #1a1a1a; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            flex-direction: column;
+            padding: 40px 20px;
+        }
+        footer p { color: #444; font-size: 0.8rem; margin-bottom: 10px; }
+        footer a { color: #666; font-size: 0.8rem; margin: 0 10px; }
+        footer a:hover { color: var(--gold); }
+
+        /* --- RESPONSIVE MOBILE --- */
+        @media (max-width: 768px) {
+            /* Désactiver le snap forcé sur mobile */
+            html { scroll-snap-type: none; } 
+            body { height: auto; overflow-y: auto; }
+            
+            /* Sections deviennent fluides */
+            section { height: auto; min-height: 100vh; padding: 100px 0; scroll-snap-align: none; }
+            
+            /* Empilement des sections split */
+            .split-section, .split-section.reverse { flex-direction: column; }
+            .split-image { height: 300px; width: 100%; }
+            .split-content { padding: 40px 20px; }
+            .split-section.reverse .split-content p { text-align: left; border-right: none; border-left: 2px solid var(--border); padding-left: 20px; }
+            
+            /* Formulaire une colonne */
+            .quote-section { flex-direction: column; }
+            .quote-container { grid-template-columns: 1fr; gap: 40px; }
+            
+            .menu-overlay { grid-template-columns: 1fr; padding: 80px 5vw; }
+            .hero-renov h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="floating-nav">
+        <a href="index.html" class="logo">MOBILIER <span>D'ORZ</span></a>
+        <div class="burger-btn" onclick="toggleMenu()">
+            <div class="burger-line"></div><div class="burger-line"></div><div class="burger-line"></div>
+        </div>
+    </nav>
+
+    <div class="menu-overlay" id="menuOverlay">
+        <div class="menu-col">
+            <h3>Navigation</h3>
+            <div class="main-links">
+                <a href="index.html" onclick="toggleMenu()">Accueil</a>
+                <a href="boutique.html" onclick="toggleMenu()">La Boutique</a>
+                <a href="services.html" onclick="toggleMenu()">Rénovation & Devis</a>
+                <a href="contact.html" onclick="toggleMenu()">Contact</a>
+            </div>
+        </div>
+        <div class="menu-col">
+            <h3>Espace Client</h3>
+            <div class="account-links">
+                <a href="#"><i class="fas fa-user"></i> Mon Compte</a>
+                <a href="#"><i class="fas fa-box-open"></i> Commandes</a>
+                <a href="#"><i class="fas fa-shopping-bag"></i> Panier</a>
+            </div>
+        </div>
+    </div>
+
+    <section class="hero-renov">
+        <p style="color: var(--gold); letter-spacing: 4px; margin-bottom: 10px;">MOBILIER D'OR.Z</p>
+        <h1>Rénovation d'Exception</h1>
+        <p>De la conception à la pose. Transformez votre intérieur avec des matériaux nobles.</p>
+    </section>
+
+    <section>
+        <div class="split-section">
+            <div class="split-content">
+                <p style="color:var(--gold); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase;">Expertise</p>
+                <h2>Cuisines & Salles de Bain</h2>
+                <p>Nous spécialisons la rénovation haut de gamme. Que ce soit pour une cuisine centrale en bois massif et résine époxy, ou une salle de bain en pierre naturelle et onyx, nous gérons l'intégralité du chantier.</p>
+                <button class="btn-luxe">Voir nos réalisations</button>
+            </div>
+            <div class="split-image" style="background-image: url('https://picsum.photos/seed/luxury_bath_reno/1000/1000');"></div>
+        </div>
+    </section>
+
+    <section>
+        <div class="split-section reverse">
+            <div class="split-content">
+                <p style="color:var(--gold); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase;">Sur Mesure</p>
+                <h2>Étude 3D & Devis</h2>
+                <p>Chaque projet commence par une visite technique. Nous créons ensuite une modélisation 3D précise de votre futur espace pour valider les volumes et les matériaux.</p>
+                <button class="btn-luxe" onclick="document.querySelector('.quote-section').scrollIntoView()">Demander un Devis</button>
+            </div>
+            <div class="split-image" style="background-image: url('https://picsum.photos/seed/architect_plan/1000/1000');"></div>
+        </div>
+    </section>
+
+    <section class="quote-section">
+        <div class="quote-container">
+            <div class="quote-text">
+                <h2>Commencez votre projet</h2>
+                <p style="color: #aaa; line-height: 1.6;">Remplissez le formulaire ci-contre pour recevoir une estimation gratuite sous 48h.</p>
+                <ul>
+                    <li><i class="fas fa-check"></i> Visite technique gratuite</li>
+                    <li><i class="fas fa-check"></i> Maquette 3D incluse</li>
+                </ul>
+            </div>
+            <div class="quote-form">
+                <form onsubmit="event.preventDefault(); alert('Demande de devis envoyée !');">
+                    <div class="form-group">
+                        <label>Votre Email</label>
+                        <input type="email" class="form-input" placeholder="email@exemple.com" required>
+                    </div>
+                    <button type="submit" class="btn-luxe" style="width: 100%;">Envoyer la demande</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Mobilier D'Or.Z.</p>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            const overlay = document.getElementById('menuOverlay');
+            const burger = document.querySelector('.burger-btn');
+            overlay.classList.toggle('open');
+            burger.classList.toggle('active');
+            document.body.style.overflow = overlay.classList.contains('open') ? 'hidden' : 'auto';
+        }
+        gsap.registerPlugin(ScrollTrigger);
+        const sections = document.querySelectorAll('section');
+        sections.forEach(section => {
+            const content = section.querySelector('.split-content');
+            const image = section.querySelector('.split-image');
+            if(content && image) {
+                gsap.from(content, { y: 50, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: section, start: "top 70%" } });
+                gsap.from(image, { x: 50, opacity: 0, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: section, start: "top 70%" } });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mobilier D'Or.z | ÉLÉGANCE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Manrope:wght@200;300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: #050505;
+            --text: #E0E0E0;
+            --gold: #C5A059;
+            --border: #2a2a2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: default; -webkit-tap-highlight-color: transparent; }
+        
+        /* Desktop : Hauteur fixe */
+        html, body { background-color: var(--bg); color: var(--text); font-family: 'Manrope', sans-serif; overflow-x: hidden; }
+        body { height: 100%; } /* Pour le scroll */
+        
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+
+        /* --- NAVIGATION --- */
+        .floating-nav {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100px;
+            padding: 0 5vw; display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; mix-blend-mode: difference;
+        }
+        .logo { font-family: 'Cinzel', serif; font-size: 1.4rem; font-weight: 600; color: white; letter-spacing: 3px; z-index: 1001; text-transform: uppercase; }
+        .logo span { color: var(--gold); }
+        .burger-btn { width: 30px; height: 20px; position: relative; cursor: pointer; z-index: 1001; display: flex; flex-direction: column; justify-content: space-between; }
+        .burger-line { width: 100%; height: 1px; background: white; transition: 0.4s; }
+        .burger-btn.active .burger-line:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+        .burger-btn.active .burger-line:nth-child(2) { opacity: 0; }
+        .burger-btn.active .burger-line:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+        
+        .menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: #000; z-index: 999; display: grid; grid-template-columns: 1fr 1fr; padding: 100px 10vw; clip-path: circle(0% at 100% 0); transition: clip-path 0.8s ease; }
+        .menu-overlay.open { clip-path: circle(150% at 100% 0); }
+        .menu-col h3 { font-family: 'Cinzel', serif; color: var(--gold); margin-bottom: 30px; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; }
+        .main-links a { display: block; font-family: 'Cinzel', serif; font-size: 2.5rem; color: white; margin-bottom: 20px; transition: 0.3s; line-height: 1.2; }
+        .main-links a:hover { color: var(--gold); }
+        .account-links a { display: block; font-size: 1rem; color: #888; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; }
+        .account-links i { width: 20px; text-align: center; color: var(--gold); }
+
+        /* --- HERO (Sobriété Totale) --- */
+        .hero {
+            height: 100vh; width: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; background: var(--bg);
+            position: relative;
+        }
+        .hero h1 {
+            font-family: 'Cinzel', serif; font-size: clamp(2rem, 5vw, 4rem);
+            color: white; font-weight: 400; letter-spacing: 5px; margin-bottom: 20px;
+            opacity: 0; transform: translateY(20px);
+        }
+        .hero p {
+            font-size: 0.9rem; color: #666; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 50px;
+            opacity: 0; transform: translateY(20px);
+        }
+        .scroll-indicator {
+            position: absolute; bottom: 40px;
+            width: 1px; height: 60px; background: #333;
+            overflow: hidden;
+        }
+        .scroll-line {
+            width: 100%; height: 100%; background: var(--gold);
+            animation: scrollDown 2s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+        }
+        @keyframes scrollDown { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+
+        /* --- PRÉSENTATION --- */
+        .editorial-section {
+            padding: 150px 5vw;
+            display: flex;
+            justify-content: center;
+        }
+        .editorial-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 100px;
+            max-width: 1200px;
+            align-items: center;
+        }
+        
+        .text-block h2 {
+            font-family: 'Cinzel', serif; font-size: 2.5rem; color: white; margin-bottom: 30px; line-height: 1.2;
+        }
+        .text-block p {
+            color: #888; font-size: 1rem; line-height: 1.8; margin-bottom: 30px;
+            text-align: justify;
+        }
+        .btn-sobre {
+            color: var(--gold); border-bottom: 1px solid var(--gold); padding-bottom: 5px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        .image-frame {
+            width: 100%; max-width: 450px;
+            height: 600px;
+            margin: 0 auto;
+            position: relative;
+            padding: 15px;
+            border: 1px solid var(--border);
+        }
+        .image-frame img {
+            width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%); transition: 0.5s;
+        }
+        .image-frame:hover img { filter: grayscale(0%); }
+
+        /* --- CATÉGORIES --- */
+        .categories-wrapper { padding: 100px 5vw; text-align: center; }
+        .cat-title { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--gold); margin-bottom: 60px; letter-spacing: 3px; text-transform: uppercase; }
+        
+        .minimal-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; max-width: 1400px; margin: 0 auto;
+        }
+        .cat-box {
+            aspect-ratio: 3/4;
+            background: #0a0a0a;
+            border: 1px solid #151515;
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 30px 20px;
+            transition: 0.4s; cursor: pointer;
+            opacity: 1; 
+        }
+        .cat-box:hover { border-color: var(--gold); background: #0f0f0f; }
+        .cat-img { width: 100%; height: 150px; object-fit: contain; opacity: 0.7; margin-bottom: 20px; filter: grayscale(100%); transition: 0.3s;}
+        .cat-box:hover .cat-img { opacity: 1; filter: grayscale(0%); }
+        .cat-name { font-family: 'Cinzel', serif; font-size: 1.2rem; color: white; }
+        .cat-arrow { font-size: 0.8rem; color: var(--gold); align-self: flex-end; }
+
+        /* --- FOOTER --- */
+        .mega-footer {
+            background: #000; border-top: 1px solid #1a1a1a;
+            padding: 100px 5vw 60px;
+        }
+        .footer-grid {
+            display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.5fr; gap: 60px;
+            max-width: 1400px; margin: 0 auto;
+        }
+        .footer-brand h2 { font-family: 'Cinzel', serif; font-size: 2rem; margin-bottom: 20px; color: white; }
+        .footer-brand p { color: #666; line-height: 1.8; font-size: 0.9rem; }
+        .footer-col h4 { color: var(--gold); font-family: 'Cinzel', serif; margin-bottom: 25px; font-size: 0.9rem; letter-spacing: 2px; }
+        .footer-col ul { list-style: none; }
+        .footer-col li { margin-bottom: 12px; }
+        .footer-col a { color: #666; font-size: 0.85rem; }
+        .footer-col a:hover { color: white; }
+        .footer-bottom { border-top: 1px solid #111; margin-top: 80px; padding-top: 30px; display: flex; justify-content: space-between; color: #444; font-size: 0.75rem; }
+
+        /* --- RESPONSIVE MOBILE --- */
+        @media (max-width: 768px) {
+            /* Important : Passer en scroll standard sur mobile */
+            body { height: auto; overflow-y: auto; }
+            
+            .editorial-grid { grid-template-columns: 1fr; gap: 60px; }
+            .image-frame { max-width: 100%; height: 400px; }
+            
+            /* Grille Catégories : 2 colonnes sur mobile */
+            .minimal-grid { grid-template-columns: 1fr 1fr; }
+            
+            .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+            .menu-overlay { grid-template-columns: 1fr; padding: 80px 5vw; }
+            .hero h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="floating-nav">
+        <a href="index.html" class="logo">Mobilier <span>D'OR.Z</span></a>
+        <div class="burger-btn" onclick="toggleMenu()">
+            <div class="burger-line"></div><div class="burger-line"></div><div class="burger-line"></div>
+        </div>
+    </nav>
+
+    <div class="menu-overlay" id="menuOverlay">
+        <div class="menu-col">
+            <h3>Navigation</h3>
+            <div class="main-links">
+                <a href="index.html" onclick="toggleMenu()">Accueil</a>
+                <a href="boutique.html" onclick="toggleMenu()">La Boutique</a>
+                <a href="services.html" onclick="toggleMenu()">L'Atelier</a>
+                <a href="contact.html" onclick="toggleMenu()">Contact</a>
+            </div>
+        </div>
+        <div class="menu-col">
+            <h3>Espace Client</h3>
+            <div class="account-links">
+                <a href="#"><i class="fas fa-user"></i> Mon Compte</a>
+                <a href="#"><i class="fas fa-box-open"></i> Commandes</a>
+                <a href="#"><i class="fas fa-shopping-bag"></i> Panier</a>
+            </div>
+        </div>
+    </div>
+
+    <section class="hero">
+        <h1>Mobilier D'Or.Z</h1>
+        <p>Ébénisterie Contemporaine</p>
+        <div class="scroll-indicator">
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <section class="editorial-section">
+        <div class="editorial-grid">
+            <div class="text-block">
+                <span style="color:var(--gold); font-size:0.8rem; letter-spacing:2px; display:block; margin-bottom:10px;">PHILOSOPHIE</span>
+                <h2>L'Essence du<br>Détail</h2>
+                <p>Dans un monde de bruit, nous choisissons le silence. Nos créations ne cherchent pas à impressionner par la taille, mais par la précision. Chaque veinure du bois, chaque bulle dans la résine est respectée.</p>
+                <p>Nous proposons des pièces intemporelles, conçues pour s'intégrer discrètement yet puissamment dans votre espace de vie.</p>
+                <a href="services.html" class="btn-sobre">En savoir plus</a>
+            </div>
+            
+            <div class="image-frame">
+                <img src="https://picsum.photos/seed/wood_resin_min/600/800" alt="Détail résine">
+            </div>
+        </div>
+    </section>
+
+    <section class="editorial-section" style="padding-top: 0;">
+        <div class="editorial-grid">
+            <div class="image-frame">
+                <img src="https://picsum.photos/seed/clean_table/600/800" alt="Table propre">
+            </div>
+            <div class="text-block">
+                <span style="color:var(--gold); font-size:0.8rem; letter-spacing:2px; display:block; margin-bottom:10px;">MATIÈRES</span>
+                <h2>Bois &<br>Résine</h2>
+                <p>L'union de deux éléments contraires. Le bois, vivant et imparfait, rencontre la résine, synthétique et parfaite. Ce contraste crée une harmonie visuelle unique, propre à l'identité de Maison D'Orz.</p>
+                <a href="boutique.html" class="btn-sobre">Voir la collection</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="categories-wrapper">
+        <div class="cat-title">Collections</div>
+        <div class="minimal-grid">
+            <div class="cat-box" onclick="window.location.href='boutique.html'">
+                <img src="https://picsum.photos/seed/icon_table/200/200" class="cat-img" alt="">
+                <div class="cat-name">Tables</div>
+                <div class="cat-arrow"><i class="fas fa-arrow-right"></i></div>
+            </div>
+            <div class="cat-box" onclick="window.location.href='boutique.html'">
+                <img src="https://picsum.photos/seed/icon_decor/200/200" class="cat-img" alt="">
+                <div class="cat-name">Décoration</div>
+                <div class="cat-arrow"><i class="fas fa-arrow-right"></i></div>
+            </div>
+            <div class="cat-box" onclick="window.location.href='boutique.html'">
+                <img src="https://picsum.photos/seed/icon_kitchen/200/200" class="cat-img" alt="">
+                <div class="cat-name">Cuisines</div>
+                <div class="cat-arrow"><i class="fas fa-arrow-right"></i></div>
+            </div>
+            <div class="cat-box" onclick="window.location.href='boutique.html'">
+                <img src="https://picsum.photos/seed/icon_bath/200/200" class="cat-img" alt="">
+                <div class="cat-name">Salles de Bain</div>
+                <div class="cat-arrow"><i class="fas fa-arrow-right"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mega-footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h2>MOBLIER D'OR.Z</h2>
+                <p>Luxe discrétion et excellence artisanale.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Explorer</h4>
+                <ul>
+                    <li><a href="index.html">Accueil</a></li>
+                    <li><a href="boutique.html">Collection</a></li>
+                    <li><a href="services.html">Atelier</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Informations</h4>
+                <ul>
+                    <li><a href="#">Contact</a></li>
+                    <li><a href="#">Livraison</a></li>
+                    <li><a href="#">Retours</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <p style="color:#666; font-size: 0.9rem;">12 Avenue des Champs-Élysées<br>75008 Paris<br>hello@maisondorz.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 Mobilier D'Or.z.</span>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            const overlay = document.getElementById('menuOverlay');
+            const burger = document.querySelector('.burger-btn');
+            overlay.classList.toggle('open');
+            burger.classList.toggle('active');
+            document.body.style.overflow = overlay.classList.contains('open') ? 'hidden' : 'auto';
+        }
+
+        gsap.registerPlugin(ScrollTrigger);
+        const tl = gsap.timeline();
+        tl.to(".hero h1", { opacity: 1, y: 0, duration: 1.5, ease: "power3.out" })
+          .to(".hero p", { opacity: 1, y: 0, duration: 1 }, "-=1");
+
+        gsap.utils.toArray('.editorial-grid').forEach(grid => {
+            gsap.from(grid.children, {
+                y: 50, opacity: 0, duration: 1.2, stagger: 0.2, ease: "power3.out",
+                scrollTrigger: { trigger: grid, start: "top 75%" }
+            });
+        });
+        // Pas d'animation GSAP sur les catégories pour rester fixes (comme demandé précédemment)
+    </script>
+</body>
+</html>

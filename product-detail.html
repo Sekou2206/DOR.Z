@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détail Produit | Mobilier D'Or.z</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;600;800&family=Manrope:wght@200;300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root { --bg: #050505; --text: #E0E0E0; --gold: #C5A059; --border: #1a1a1a; --white-bg: #f4f4f4; }
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: default; }
+        body { background-color: var(--bg); color: var(--text); font-family: 'Manrope', sans-serif; overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        button { cursor: pointer; border: none; outline: none; font-family: 'Cinzel', serif; }
+
+        /* --- NAVIGATION CORRIGÉE --- */
+        .floating-nav {
+            position: fixed; top: 0; left: 0; width: 100%; height: 80px;
+            padding: 0 5vw; display: flex; justify-content: center; align-items: center; z-index: 1000;
+            background: rgba(5,5,5,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        /* Logo Centré */
+        .logo { 
+            position: absolute; left: 50%; transform: translateX(-50%);
+            font-family: 'Cinzel', serif; font-size: 1.4rem; font-weight: 700; color: white; letter-spacing: 4px; text-transform: uppercase; z-index: 1001;
+        }
+        .logo span { color: var(--gold); }
+        
+        /* Bouton Retour à Gauche */
+        .back-link { 
+            position: absolute; left: 5vw; top: 50%; transform: translateY(-50%); 
+            color: #888; font-size: 0.9rem; letter-spacing: 1px; z-index: 1001; 
+        }
+        .back-link:hover { color: white; }
+
+        /* Sélecteur Devise à Droite */
+        .currency-selector {
+            position: absolute; right: 5vw; top: 50%; transform: translateY(-50%);
+            background: transparent; border: 1px solid #444; color: #ccc;
+            padding: 5px 10px; font-family: 'Cinzel', serif; font-size: 0.8rem; cursor: pointer; z-index: 1001;
+        }
+
+        /* --- LAYOUT PRODUIT --- */
+        .product-container {
+            padding: 120px 5vw 50px; max-width: 1400px; margin: 0 auto;
+            display: grid; grid-template-columns: 1.6fr 1fr; gap: 80px;
+        }
+
+        .product-gallery { display: flex; flex-direction: column; gap: 20px; }
+        .main-image-wrapper {
+            width: 100%; height: 700px; background: #0a0a0a; margin-bottom: 20px; overflow: hidden; border: 1px solid var(--border); position: relative;
+        }
+        .main-image-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s; }
+        
+        .thumbs { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 5px; }
+        .thumb { min-width: 80px; height: 80px; background: #111; border: 1px solid #333; cursor: pointer; opacity: 0.6; transition: 0.3s; flex-shrink: 0; }
+        .thumb.active { opacity: 1; border-color: var(--gold); }
+        .thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+        .product-info { display: flex; flex-direction: column; justify-content: center; padding-top: 20px; }
+        .breadcrumb { color: #888; font-size: 0.75rem; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 3px; }
+        .product-title { font-family: 'Cinzel', serif; font-size: 3.5rem; color: white; line-height: 1.1; margin-bottom: 20px; font-weight: 300; }
+        .product-price { font-family: 'Manrope'; font-size: 2.5rem; color: var(--gold); margin-bottom: 30px; font-variant-numeric: tabular-nums; }
+        .product-desc { color: #aaa; line-height: 1.9; margin-bottom: 50px; font-size: 1.05rem; font-weight: 300; text-align: justify; border-left: 2px solid var(--border); padding-left: 25px; }
+        
+        .specs-list { margin-bottom: 50px; border-top: 1px solid var(--border); padding-top: 20px; width: 100%; max-width: 500px; }
+        .spec-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95rem; }
+        .spec-label { color: #888; font-family: 'Cinzel', text-transform: uppercase; font-size: 0.75rem; }
+        .spec-value { color: white; font-family: 'Cinzel', serif; }
+
+        .actions { display: flex; gap: 20px; width: 100%; max-width: 400px; margin: 0 auto; flex-wrap: wrap; }
+        .btn-full {
+            flex: 1; background: var(--gold); color: black; padding: 15px 40px; 
+            text-transform: uppercase; letter-spacing: 2px; font-weight: 700; font-family: 'Cinzel', serif; transition: 0.4s; min-width: 200px;
+        }
+        .btn-outline {
+            flex: 1; background: transparent; border: 1px solid var(--gold); color: var(--gold);
+            padding: 15px 40px; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; font-family: 'Cinzel', serif; cursor: pointer;
+        }
+
+        /* --- FAUSSE PAGE PANIER (Overlay Plein Écran) --- */
+        .cart-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg); z-index: 2000; transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+            display: flex; flex-direction: column; padding-top: 80px;
+        }
+        .cart-overlay.open { transform: translateY(0); }
+
+        .cart-header {
+            padding: 0 5vw; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 20px;
+        }
+        .cart-content { flex: 1; padding: 40px 5vw; overflow-y: auto; max-width: 1200px; margin: 0 auto; width: 100%; }
+        .cart-item { display: flex; gap: 20px; margin-bottom: 30px; border-bottom: 1px solid #222; padding-bottom: 20px; align-items: center; }
+        .cart-item img { width: 100px; height: 100px; object-fit: cover; }
+        .cart-item-details h4 { font-family: 'Cinzel'; color: white; margin-bottom: 5px; }
+        .cart-item-price { color: var(--gold); }
+        .cart-footer { 
+            position: fixed; bottom: 0; left: 0; width: 100%; background: #0a0a0a; 
+            border-top: 1px solid var(--border); padding: 20px 5vw; display: flex; justify-content: space-between; align-items: center;
+        }
+
+        /* --- MODAL PAIEMENT RÉALISTE --- */
+        .payment-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #f4f4f4; z-index: 3000; display: none; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .payment-modal.active { display: flex; animation: fadeIn 0.3s ease; }
+        
+        .payment-card-ui {
+            background: white; width: 90%; max-width: 400px; padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1); border-radius: 10px; position: relative;
+        }
+        .close-pay { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: #999; }
+        
+        .card-visual {
+            width: 100%; height: 200px; background: linear-gradient(135deg, #1a1a1a, #000);
+            border-radius: 10px; margin-bottom: 30px; padding: 25px; color: white;
+            display: flex; flex-direction: column; justify-content: space-between;
+            position: relative; overflow: hidden;
+        }
+        .card-visual::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%); }
+        .card-chip { width: 50px; height: 35px; background: #e0e0e0; border-radius: 5px; margin-bottom: 20px; }
+        .card-number-display { font-family: 'Courier New', monospace; font-size: 1.4rem; letter-spacing: 2px; }
+        
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.8rem; color: #666; margin-bottom: 5px; font-weight: bold; }
+        .input-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        .input-row { display: flex; gap: 15px; }
+
+        .btn-pay-real {
+            width: 100%; background: #000; color: white; padding: 15px; border-radius: 5px;
+            font-size: 1rem; font-weight: bold; text-transform: uppercase; margin-top: 10px;
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        
+        .spinner { border: 3px solid rgba(255,255,255,0.3); border-top: 3px solid white; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: none; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (max-width: 900px) {
+            .product-container { grid-template-columns: 1fr; gap: 40px; }
+            .product-title { font-size: 2rem; }
+            .main-image-wrapper { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="floating-nav">
+        <!-- CORRECTION ICI : Changement de lien de hub-collections à boutique -->
+        <a href="boutique.html" class="back-link"><i class="fas fa-arrow-left"></i> Retour</a>
+
+        <a href="index.html" class="logo">MOBILIER <span>D'OR.Z</span></a>
+        <select id="currencySelect" class="currency-selector">
+            <option value="EUR">EUR €</option>
+            <option value="USD">USD $</option>
+            <option value="XOF">XOF CFA</option>
+        </select>
+    </nav>
+
+    <!-- CONTENU PRODUIT -->
+    <div class="product-container">
+        <div class="product-gallery">
+            <div class="main-image-wrapper">
+                <img id="mainImg" src="" alt="Produit">
+            </div>
+            <div class="thumbs" id="thumbsContainer"></div>
+        </div>
+
+        <div class="product-info">
+            <div class="breadcrumb" id="prodCategory">CATÉGORIE</div>
+            <h1 class="product-title" id="prodName">Chargement...</h1>
+            <div class="product-price" id="prodPrice" data-base="0">...</div>
+            
+            <p class="product-desc" id="prodDesc">...</p>
+
+            <div class="specs-list">
+                <div class="spec-item"><span class="spec-label">Dimensions</span><span class="spec-value" id="specDim">...</span></div>
+                <div class="spec-item"><span class="spec-label">Matériaux</span><span class="spec-value" id="specMat">...</span></div>
+                <div class="spec-item"><span class="spec-label">Finition</span><span class="spec-value" id="specFin">...</span></div>
+            </div>
+
+            <div class="actions">
+                <button class="btn-full" onclick="addToCartAndOpen()">Ajouter au Panier</button>
+                <button class="btn-outline" onclick="openPaymentModal()">Achat Express</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAUSSE PAGE PANIER (Overlay) -->
+    <div class="cart-overlay" id="cartOverlay">
+        <div class="cart-header">
+            <h2 style="font-family:'Cinzel';">Votre Panier</h2>
+            <button onclick="closeCart()" style="color:var(--gold); background:none; font-size:1.5rem;">&times;</button>
+        </div>
+        <div class="cart-content" id="cartList">
+            <p style="text-align:center; color:#666; margin-top:50px;">Votre panier est vide.</p>
+        </div>
+        <div class="cart-footer">
+            <div>
+                <span style="color:#888; display:block; font-size:0.8rem;">Total</span>
+                <span id="cartTotal" style="font-size:1.5rem; color:var(--gold); font-family:'Cinzel';">0 €</span>
+            </div>
+            <button class="btn-full" style="max-width:250px;" onclick="openPaymentModalFromCart()">Valider la commande</button>
+        </div>
+    </div>
+
+    <!-- MODAL PAIEMENT RÉALISTE -->
+    <div class="payment-modal" id="paymentModal">
+        <div class="payment-card-ui">
+            <div class="close-pay" onclick="closePaymentModal()">&times;</div>
+            
+            <h3 style="text-align:center; margin-bottom:20px; color:#333;">Paiement Sécurisé</h3>
+            
+            <div class="card-visual">
+                <div class="card-chip"></div>
+                <div class="card-number-display">•••• •••• •••• 4242</div>
+                <div style="display:flex; justify-content:space-between; text-transform:uppercase; font-size:0.8rem; color:#aaa;">
+                    <span>Titulaire</span>
+                    <span>Exp 12/25</span>
+                </div>
+            </div>
+
+            <form onsubmit="processRealisticPayment(event)">
+                <div class="input-group">
+                    <label>Numéro de carte</label>
+                    <input type="text" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Expiration</label>
+                        <input type="text" placeholder="MM/AA" maxlength="5" required>
+                    </div>
+                    <div class="input-group">
+                        <label>CVC</label>
+                        <input type="text" placeholder="123" maxlength="3" required>
+                    </div>
+                </div>
+                
+                <div style="text-align:center; margin-top:10px; font-size:0.8rem; color:#666;">
+                    Montant à payer : <strong id="modalPrice" style="color:#000;">...</strong>
+                </div>
+
+                <button type="submit" class="btn-pay-real">
+                    <span class="btn-text">Payer maintenant</span>
+                    <div class="spinner"></div>
+                </button>
+            </form>
+            <div style="text-align:center; margin-top:15px; color:#aaa; font-size:0.7rem;">
+                <i class="fas fa-lock"></i> Cryptage SSL 256-bit
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DONNÉES ---
+        const products = [
+            { id: 1, name: "Table Horizon Noire", priceNum: 3200, category: "Tables à Manger", desc: "Une fusion parfaite entre le noyer profond et la résine époxy transparente.", dim: "200 x 100 cm", mat: "Noyer / Résine", fin: "Poli Miroir", images: ["https://picsum.photos/seed/table1_big/1000/1000", "https://picsum.photos/seed/table1_detail/1000/1000"] },
+            { id: 2, name: "Table Rivière Or", priceNum: 4500, category: "Tables à Manger", desc: "Une veine d'or liquide traverse le chêne massif.", dim: "220 x 110 cm", mat: "Chêne / Or", fin: "Satiné", images: ["https://picsum.photos/seed/table2/1000/1000", "https://picsum.photos/seed/table2_zoom/1000/1000"] },
+            { id: 3, name: "Table Océan Bleue", priceNum: 3800, category: "Tables à Manger", desc: "Les profondeurs de l'océan capturées dans la résine.", dim: "180 x 90 cm", mat: "Frêne / Bleu", fin: "Brillant", images: ["https://picsum.photos/seed/table3/1000/1000", "https://picsum.photos/seed/table3_a/1000/1000"] },
+            { id: 4, name: "Table Basse Nérée", priceNum: 850, category: "Tables Basses", desc: "Compacité et élégance pour les salons contemporains.", dim: "100 x 60 cm", mat: "Néré / Verre", fin: "Mat", images: ["https://picsum.photos/seed/coffee1/1000/1000", "https://picsum.photos/seed/coffee1_2/1000/1000"] },
+            { id: 5, name: "Table Basse Cube Or", priceNum: 1200, category: "Tables Basses", desc: "Design géométrique audacieux avec incrustations d'or.", dim: "80 x 80 cm", mat: "Chêne / Or 24k", fin: "Brillant", images: ["https://picsum.photos/seed/coffee2/1000/1000", "https://picsum.photos/seed/coffee2_2/1000/1000"] },
+            { id: 6, name: "Plan de Travail Onyx", priceNum: 0, category: "Cuisinières", desc: "Pierre naturelle semi-précieuse. Chaque plan est unique.", dim: "Sur Mesure", mat: "Onyx Naturel", fin: "Poli", images: ["https://picsum.photos/seed/stove1/1000/1000", "https://picsum.photos/seed/stove1_2/1000/1000"] },
+            { id: 7, name: "Prot. Cuisinière Galaxie", priceNum: 450, category: "Cuisinières", desc: "Résine haute résistance aux températures.", dim: "90 x 60 cm", mat: "Résine Epoxy", fin: "Satine", images: ["https://picsum.photos/seed/stove2/1000/1000", "https://picsum.photos/seed/stove2_2/1000/1000"] },
+            { id: 8, name: "Sculpture Abstract", priceNum: 1800, category: "Objets d'Art", desc: "Interprétation moderne des formes organiques.", dim: "50 x 30 cm", mat: "Bronze / Pierre", fin: "Patine", images: ["https://picsum.photos/seed/art1/1000/1000", "https://picsum.photos/seed/art1_2/1000/1000"] },
+            { id: 9, name: "Lampe Fluide", priceNum: 650, category: "Objets d'Art", desc: "Luminaire sculptural diffusant une lumière douce.", dim: "H: 40 cm", mat: "Verre Soufflé", fin: "Translucide", images: ["https://picsum.photos/seed/art2/1000/1000", "https://picsum.photos/seed/art2_2/1000/1000"] }
+        ];
+
+        let currentProduct = null;
+        let cart = JSON.parse(localStorage.getItem('mdz_cart_items')) || [];
+        
+        // Taux de change
+        const rates = { EUR: 1, USD: 1.1, XOF: 655.95 };
+        const symbols = { EUR: '€', USD: '$', XOF: 'CFA' };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            currentProduct = products.find(p => p.id == id);
+
+            if (currentProduct) {
+                loadProduct(currentProduct);
+                initCurrency();
+            } else {
+                window.location.href = 'boutique.html'; // Fallback si pas d'ID, envoi vers boutique
+            }
+        });
+
+        function loadProduct(p) {
+            document.title = p.name + " | Maison D'Orz";
+            document.getElementById('prodName').textContent = p.name;
+            document.getElementById('prodCategory').textContent = "Boutique / " + p.category;
+            document.getElementById('prodDesc').textContent = p.desc;
+            document.getElementById('specDim').textContent = p.dim;
+            document.getElementById('specMat').textContent = p.mat;
+            document.getElementById('specFin').textContent = p.fin;
+
+            // Images
+            const mainImg = document.getElementById('mainImg');
+            const thumbsContainer = document.getElementById('thumbsContainer');
+            thumbsContainer.innerHTML = ''; 
+            mainImg.src = p.images[0];
+
+            p.images.forEach((imgSrc, index) => {
+                const thumb = document.createElement('div');
+                thumb.className = index === 0 ? 'thumb active' : 'thumb';
+                thumb.innerHTML = `<img src="${imgSrc}" alt="">`;
+                thumb.onclick = function() {
+                    mainImg.style.opacity = 0;
+                    setTimeout(() => { mainImg.src = imgSrc; mainImg.style.opacity = 1; }, 200);
+                    document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+                    thumb.classList.add('active');
+                };
+                thumbsContainer.appendChild(thumb);
+            });
+
+            updatePrices();
+        }
+
+        // --- GESTION DEVISE ---
+        function initCurrency() {
+            const saved = localStorage.getItem('mdz_currency') || 'EUR';
+            document.getElementById('currencySelect').value = saved;
+            
+            document.getElementById('currencySelect').addEventListener('change', (e) => {
+                localStorage.setItem('mdz_currency', e.target.value);
+                updatePrices();
+                updateCartUI();
+            });
+        }
+
+        function formatPrice(num, currency) {
+            if (num === 0) return "Sur Devis";
+            const val = Math.round(num * rates[currency]);
+            return val.toLocaleString('fr-FR') + ' ' + symbols[currency];
+        }
+
+        function updatePrices() {
+            const currency = localStorage.getItem('mdz_currency') || 'EUR';
+            if (currentProduct) {
+                const displayPrice = formatPrice(currentProduct.priceNum, currency);
+                document.getElementById('prodPrice').textContent = displayPrice;
+                document.getElementById('modalPrice').textContent = displayPrice;
+            }
+        }
+
+        // --- GESTION PANIER ---
+        function addToCartAndOpen() {
+            if(!currentProduct) return;
+            cart.push(currentProduct);
+            localStorage.setItem('mdz_cart_items', JSON.stringify(cart));
+            openCart();
+        }
+
+        function openCart() {
+            renderCartItems();
+            document.getElementById('cartOverlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCart() {
+            document.getElementById('cartOverlay').classList.remove('open');
+            document.body.style.overflow = 'auto';
+        }
+
+        function renderCartItems() {
+            const list = document.getElementById('cartList');
+            const totalEl = document.getElementById('cartTotal');
+            const currency = localStorage.getItem('mdz_currency') || 'EUR';
+            
+            if (cart.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:#666; margin-top:50px;">Votre panier est vide.</p>';
+                totalEl.textContent = formatPrice(0, currency);
+                return;
+            }
+
+            list.innerHTML = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.priceNum;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <img src="${item.images[0]}" alt="${item.name}">
+                    <div class="cart-item-details">
+                        <h4>${item.name}</h4>
+                        <div class="cart-item-price">${formatPrice(item.priceNum, currency)}</div>
+                    </div>
+                    <button onclick="removeFromCart(${index})" style="margin-left:auto; color:#666; background:none; font-size:1.2rem;">&times;</button>
+                `;
+                list.appendChild(div);
+            });
+
+            totalEl.textContent = formatPrice(total, currency);
+            document.getElementById('modalPrice').textContent = formatPrice(total, currency);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            localStorage.setItem('mdz_cart_items', JSON.stringify(cart));
+            renderCartItems();
+        }
+
+        function updateCartUI() {
+            renderCartItems();
+        }
+
+        // --- GESTION PAIEMENT ---
+        function openPaymentModal() {
+            if(currentProduct) {
+                 document.getElementById('modalPrice').textContent = document.getElementById('prodPrice').textContent;
+            }
+            document.getElementById('paymentModal').classList.add('active');
+        }
+        
+        function openPaymentModalFromCart() {
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+
+        function processRealisticPayment(e) {
+            e.preventDefault();
+            const btn = document.querySelector('.btn-pay-real');
+            const txt = btn.querySelector('.btn-text');
+            const spin = btn.querySelector('.spinner');
+
+            txt.style.display = 'none';
+            spin.style.display = 'block';
+            btn.style.cursor = 'wait';
+
+            setTimeout(() => {
+                spin.style.display = 'none';
+                txt.style.display = 'block';
+                txt.textContent = "Paiement Validé !";
+                btn.style.background = '#2ecc71'; 
+                
+                setTimeout(() => {
+                    alert("Merci pour votre commande. Un email de confirmation vous a été envoyé.");
+                    closePaymentModal();
+                    closeCart();
+                    txt.textContent = "Payer maintenant";
+                    btn.style.background = '#000';
+                    cart = [];
+                    localStorage.setItem('mdz_cart_items', JSON.stringify(cart));
+                    window.location.href = 'index.html';
+                }, 1500);
+            }, 2500); 
+        }
+    </script>
+</body>
+</html>
